@@ -29,10 +29,20 @@ public final class Types {
 
   public enum ItemStatus {
     AVAILABLE,
+    RESERVED,
     ON_LOAN,
     DAMAGED,
     LOST,
     WITHDRAWN,
+  }
+
+  public enum BorrowRequestStatus {
+    PENDING,
+    APPROVED,
+    REJECTED,
+    CANCELLED,
+    FULFILLED,
+    EXPIRED,
   }
 
   public enum ReceiptStatus {

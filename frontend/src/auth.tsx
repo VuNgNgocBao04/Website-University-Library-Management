@@ -19,6 +19,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     window.addEventListener('session-expired', expired);
     return () => window.removeEventListener('session-expired', expired);
   }, []);
+  useEffect(() => {
+    if (!user) return;
+    const events = new EventSource('/api/events');
+    const refresh = () => window.dispatchEvent(new Event('library-data-changed'));
+    events.addEventListener('library-updated', refresh);
+    return () => events.close();
+  }, [user?.id]);
   async function logout() {
     await api('/auth/logout', 'POST');
     setUser(null);

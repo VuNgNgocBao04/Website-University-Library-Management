@@ -8,11 +8,13 @@ Kiểm chứng giao diện mới nhất (30/09/2026): **15/15 kịch bản giao 
 
 Phần trình bày và câu hỏi backend khi bảo vệ: [docs/DEFENSE.md](docs/DEFENSE.md).
 
+Giới thiệu, chức năng, kịch bản kiểm tra và hướng dẫn cho người dùng: [Hướng dẫn sử dụng và kiểm thử](docs/HUONG-DAN-SU-DUNG-VA-KIEM-THU.md).
+
 ## Công nghệ
 
 | Thành phần | Phiên bản |
 | --- | --- |
-| Java / Maven | 17 / 3.9.11 |
+| Java / Maven | 25 (LTS) / 3.9.11 |
 | Spring Boot | 3.5.16 |
 | MySQL | 8.0.45, InnoDB, utf8mb4 |
 | React / React DOM | 19.2.0 |
@@ -74,7 +76,7 @@ project1/
 
 Mã nguồn chính nằm trong [`frontend/src/`](frontend/src/) và [`backend/src/main/`](backend/src/main/). Luồng xử lý thông thường: giao diện React → lớp gọi API → Controller → Service → Repository → database.
 
-Giao diện navy–kem–gold: [hướng dẫn component và theme](docs/UI.md). Trang giới thiệu tại `/home`, danh mục giữ nguyên `/`, dashboard Admin/Thủ thư tại `/dashboard`. Các trang nghiệp vụ cũ vẫn trong `pages/`; không di chuyển hoặc đổi phân tầng backend, migration, Entity hay hợp đồng API.
+Giao diện navy–kem–gold: [hướng dẫn component và theme](docs/UI.md). Trang giới thiệu tại `/home`, danh mục giữ nguyên `/`, dashboard Admin/Thủ thư tại `/dashboard`. Các trang nghiệp vụ nằm trong `pages/`; migration, Entity và hợp đồng API được cập nhật khi bổ sung chức năng.
 
 Sơ đồ tập trung vào các file và thư mục chính. `frontend/node_modules/` chứa thư viện đã cài; `frontend/dist/` và `backend/target/` là kết quả build tự sinh, không phải nơi sửa mã nguồn.
 
@@ -90,7 +92,7 @@ node --version
 npm.cmd --version
 ```
 
-Cài JDK 17, Node.js 22.12+ và MySQL Server 8.0 trước. Các script Windows hiện giả định MySQL nằm tại `C:\Program Files\MySQL\MySQL Server 8.0\bin` và JDK tại `C:\Program Files\Java\jdk-17`. Nếu khác đường dẫn, chỉnh `$bin` trong `scripts/start-mysql.ps1` và `JAVA_HOME` trong `.local/env.ps1` sau khi file được tạo; hoặc dùng mục **Môi trường tự cấu hình** bên dưới. Script setup-tools chỉ tải Maven, không cài Java, Node hay MySQL. Lần cài dependency đầu tiên cần Internet.
+Cài JDK 25 (LTS), Node.js 22.12+ và MySQL Server 8.0 trước. Các script Windows hiện giả định MySQL nằm tại `C:\Program Files\MySQL\MySQL Server 8.0\bin` và JDK tại `C:\Program Files\Java\jdk-25`. Nếu khác đường dẫn, chỉnh `$bin` trong `scripts/start-mysql.ps1` và `JAVA_HOME` trong `.local/env.ps1` sau khi file được tạo; hoặc dùng mục **Môi trường tự cấu hình** bên dưới. Script setup-tools chỉ tải Maven, không cài Java, Node hay MySQL. Lần cài dependency đầu tiên cần Internet.
 
 Máy clone mới không có `.local`, `.tools`, `node_modules` hoặc dữ liệu MySQL của máy tác giả. Chạy các bước dưới để tạo môi trường riêng; migration tự tạo bảng khi backend khởi động, profile local tạo dữ liệu mẫu khi bảng tài khoản rỗng.
 
@@ -106,7 +108,8 @@ powershell -ExecutionPolicy Bypass -File scripts/start-mysql.ps1
 # SMTP local và hộp thư thử nghiệm
 powershell -ExecutionPolicy Bypass -File scripts/setup-mailpit.ps1
 
-# Giữ terminal backend mở
+# Vite proxy /api tới backend tại 127.0.0.1:18081; đây cũng là cổng mặc định của backend.
+# Giữ terminal backend mở; đặt PORT='18081' nếu môi trường hiện tại đã cấu hình cổng khác.
 powershell -ExecutionPolicy Bypass -File scripts/run-backend.ps1
 ```
 
@@ -119,9 +122,9 @@ npm.cmd run dev
 ```
 
 - Website: **http://127.0.0.1:5173**
-- Backend: `http://127.0.0.1:8080/api`
+- Backend: `http://127.0.0.1:18081/api`
 - Hộp thư thử nghiệm: **http://127.0.0.1:8025**
-- Vite proxy `/api`, gồm cookie và CSRF; dùng nhất quán một hostname.
+- Vite proxy `/api` tới `http://127.0.0.1:18081`, gồm cookie và CSRF; backend phải chạy ở cổng `18081`. Dùng nhất quán một hostname.
 - Script MySQL sinh mật khẩu ngẫu nhiên trong `.local/env.ps1`. Mở file để xem `DEMO_PASSWORD`. File này không được commit.
 - MySQL local dùng root không mật khẩu để khởi tạo instance thử nghiệm bind loopback; ứng dụng dùng user `library` với mật khẩu ngẫu nhiên. Không dùng cấu hình root này cho production.
 
@@ -140,10 +143,10 @@ Seed có 6 đầu sách minh họa, 24 cuốn, 2 thể loại và phiếu 2 cu�
 
 ## Môi trường tự cấu hình
 
-1. Cài Java 17, Maven 3.9+, Node 22.12+ và MySQL 8.0+.
+1. Cài Java 25 (LTS), Maven 3.9+, Node 22.12+ và MySQL 8.0+.
 2. Tạo database utf8mb4 và user có quyền trên database này.
 3. Export các biến theo [`.env.example`](.env.example). Spring **không tự đọc file .env**.
-4. Backend: `cd backend`, `mvn spring-boot:run`. Khi seed lần đầu local: bật `SPRING_PROFILES_ACTIVE=local`, đặt `DEMO_PASSWORD` ít nhất 10 ký tự.
+4. Backend mặc định chạy tại cổng `18081`: `cd backend`, `mvn spring-boot:run`. Vite proxy mặc định trỏ tới `http://127.0.0.1:18081`; nếu đổi cổng backend, cập nhật `frontend/vite.config.ts` tương ứng. Khi seed lần đầu local: bật `SPRING_PROFILES_ACTIVE=local`, đặt `DEMO_PASSWORD` ít nhất 10 ký tự.
 5. Frontend: `cd frontend`, `npm ci`, `npm run dev`.
 6. Cấu hình SMTP thật hoặc Mailpit. SMTP lỗi trả HTTP 503, không báo gửi email thành công giả.
 
@@ -224,7 +227,7 @@ Tại thời điểm chuẩn bị Git ngày 04/10/2026, bộ dự án có **135 
 
 Giữ `frontend/package-lock.json` để `npm ci` cài đúng phiên bản. Giữ `backend/src/test` và `frontend/e2e`: đây là mã kiểm thử cần bảo trì. Có thể dọn `target`, `dist` và kết quả test sau khi dừng tiến trình liên quan; xóa `node_modules` sẽ cần cài lại trước khi chạy frontend. Không xóa toàn bộ `.local` vì có thể mất database và bản sao lưu.
 
-Dữ liệu Đại học Huế tại [docs/du_lieu_hue_da_lam_sach](docs/du_lieu_hue_da_lam_sach/DOC_TRUOC.md) có 240 bản nguồn: 137 đề xuất nhập, 71 cần kiểm tra, 13 trùng và 19 không chọn. **Chưa nhập bộ này vào MySQL.** Xem [báo cáo rà soát](docs/du_lieu_hue_da_lam_sach/BAO_CAO_RA_SOAT.md). File CSV nguồn được các script xử lý yêu cầu qua `--input`; đường dẫn `.local/...` trong ví dụ là dữ liệu riêng của máy tác giả, không có sẵn sau clone. File `bia_sach_dai_hoc_hue.zip`, danh mục Excel và `khungduan.docx` là tài liệu/dữ liệu bổ trợ, không bắt buộc để khởi chạy ứng dụng.
+Dữ liệu Đại học Huế tại [docs/du_lieu_hue_da_lam_sach](docs/du_lieu_hue_da_lam_sach/DOC_TRUOC.md) có 240 bản nguồn: 139 đề xuất nhập, 68 cần kiểm tra, 14 trùng và 19 không chọn. **Đã nhập 146 đầu sách vào MySQL local ngày 07/10/2026; xem [kết quả](docs/du_lieu_hue_da_lam_sach/DA_NHAP_LOCAL.md).** Xem [báo cáo rà soát](docs/du_lieu_hue_da_lam_sach/BAO_CAO_RA_SOAT.md). File CSV nguồn được các script xử lý yêu cầu qua `--input`; đường dẫn `.local/...` trong ví dụ là dữ liệu riêng của máy tác giả, không có sẵn sau clone. File `bia_sach_dai_hoc_hue.zip`, danh mục Excel và `khungduan.docx` là tài liệu/dữ liệu bổ trợ, không bắt buộc để khởi chạy ứng dụng.
 
 ## Kiểm tra khi khởi chạy gặp lỗi
 
@@ -234,7 +237,7 @@ Dữ liệu Đại học Huế tại [docs/du_lieu_hue_da_lam_sach](docs/du_lieu
 - **Sai tài khoản/mật khẩu:** dùng tài khoản local trong bảng trên và mật khẩu đã seed. Sửa DEMO_PASSWORD không đổi mật khẩu tài khoản đã tồn tại; dùng đổi/quên mật khẩu của ứng dụng.
 - **Lỗi 403 hoặc CSRF:** dùng cùng hostname cho trình duyệt và FRONTEND_URL, tải lại trang và đăng nhập lại. Không tắt CSRF.
 - **Quên mật khẩu không gửi được email:** mở Mailpit cổng 8025, kiểm tra SMTP cổng 1025. Token reset nằm trong email, không được API trả trực tiếp.
-- **Java không chạy:** kiểm tra JDK 17 và JAVA_HOME; lỗi extension Java của IDE cần xử lý riêng với lỗi build Maven.
+- **Java không chạy:** kiểm tra JDK 25 và JAVA_HOME; lỗi extension Java của IDE cần xử lý riêng với lỗi build Maven.
 
 Dừng Vite/backend chạy trong terminal bằng `Ctrl+C`. MySQL và Mailpit do script khởi chạy nền vẫn tiếp tục chạy; đóng terminal không tự dừng hai dịch vụ này. Sao lưu database và uploads trước khi chuyển máy. Không sao chép secret lên Git.
 
@@ -253,3 +256,5 @@ git push origin main
 ```
 
 Không dùng `git add -f` cho `.local`, secret hoặc thư viện đã bỏ qua. Git chỉ lưu mã/tài liệu được commit, không tự đồng bộ database MySQL hay triển khai website. Nếu remote có commit mới, fetch và xử lý khác biệt trước; không force-push để ghi đè lịch sử người khác.
+
+Đã thêm 146 cuốn thử nghiệm local ngày 19/10/2026, mỗi đầu sách Huế một cuốn. API đã xác nhận đủ 146 mã vạch và 146 đầu sách khả dụng; xem [hướng dẫn cuốn thử nghiệm](docs/du_lieu_hue_da_lam_sach/CUON_THU_NGHIEM_LOCAL.md). Đây là số lượng giả lập, không phải tồn kho thực tế.

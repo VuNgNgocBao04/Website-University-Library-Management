@@ -16,8 +16,54 @@ import vn.edu.library.service.*;
 public class CirculationController {
 
   private final BorrowService borrows;
+  private final BorrowRequestService borrowRequests;
   private final BorrowingRuleService rules;
   private final ViolationService violations;
+  private final LiveUpdateService updates;
+
+  @PostMapping("/borrow-requests")
+  @PreAuthorize("hasRole('READER')")
+  public Views.BorrowRequestView requestBorrow(@Valid @RequestBody Requests.BookRequest a) {
+    var result = borrowRequests.create(a.bookId());
+    updates.publish();
+    return result;
+  }
+
+  @GetMapping("/borrow-requests")
+  public List<Views.BorrowRequestView> borrowRequests() {
+    return borrowRequests.list();
+  }
+
+  @PostMapping("/borrow-requests/{id}/approve")
+  @PreAuthorize("hasRole('LIBRARIAN')")
+  public Views.BorrowRequestView approveBorrowRequest(@PathVariable Long id) {
+    var result = borrowRequests.decide(id, true);
+    updates.publish();
+    return result;
+  }
+
+  @PostMapping("/borrow-requests/{id}/reject")
+  @PreAuthorize("hasRole('LIBRARIAN')")
+  public Views.BorrowRequestView rejectBorrowRequest(@PathVariable Long id) {
+    var result = borrowRequests.decide(id, false);
+    updates.publish();
+    return result;
+  }
+
+  @PostMapping("/borrow-requests/{id}/cancel")
+  public Views.BorrowRequestView cancelBorrowRequest(@PathVariable Long id) {
+    var result = borrowRequests.cancel(id);
+    updates.publish();
+    return result;
+  }
+
+  @PostMapping("/borrow-requests/{id}/fulfill")
+  @PreAuthorize("hasRole('LIBRARIAN')")
+  public Views.Receipt fulfillBorrowRequest(@PathVariable Long id) {
+    var result = borrowRequests.fulfill(id);
+    updates.publish();
+    return result;
+  }
 
   @GetMapping("/rules")
   public List<Views.RuleView> rules() {
@@ -42,7 +88,9 @@ public class CirculationController {
   @PostMapping("/loans")
   @PreAuthorize("hasRole('LIBRARIAN')")
   public Views.Receipt create(@Valid @RequestBody Requests.Borrow a) {
-    return borrows.createBorrowReceipt(a);
+    var result = borrows.createBorrowReceipt(a);
+    updates.publish();
+    return result;
   }
 
   @GetMapping("/loans")
@@ -82,7 +130,9 @@ public class CirculationController {
   @PostMapping("/loan-details/{id}/return")
   @PreAuthorize("hasRole('LIBRARIAN')")
   public Views.Receipt returned(@PathVariable Long id, @Valid @RequestBody Requests.Return a) {
-    return borrows.returnBook(id, a);
+    var result = borrows.returnBook(id, a);
+    updates.publish();
+    return result;
   }
 
   @GetMapping("/violations")
@@ -102,13 +152,17 @@ public class CirculationController {
   @PostMapping("/violations")
   @PreAuthorize("hasRole('LIBRARIAN')")
   public Views.Violation createViolation(@Valid @RequestBody Requests.ViolationInput a) {
-    return violations.createViolation(a);
+    var result = violations.createViolation(a);
+    updates.publish();
+    return result;
   }
 
   @PostMapping("/violations/{id}/payments")
   @PreAuthorize("hasRole('LIBRARIAN')")
   public Views.PaymentView payment(@PathVariable Long id, @Valid @RequestBody Requests.Payment a) {
-    return violations.recordPayment(id, a);
+    var result = violations.recordPayment(id, a);
+    updates.publish();
+    return result;
   }
 
   @GetMapping("/violations/{id}/payments")
@@ -120,11 +174,13 @@ public class CirculationController {
   @PreAuthorize("hasRole('LIBRARIAN')")
   public void resolve(@PathVariable Long id) {
     violations.resolveViolation(id);
+    updates.publish();
   }
 
   @PostMapping("/violations/{id}/close-lost-loan")
   @PreAuthorize("hasRole('LIBRARIAN')")
   public void closeLost(@PathVariable Long id, @Valid @RequestBody Requests.Reason a) {
     violations.closeLostLoan(id, a);
+    updates.publish();
   }
 }

@@ -74,6 +74,7 @@ export default function App() {
               </Guard>
             }
           />
+          <Route path="loans/readers/:readerId" element={<Loans detail />} />
           <Route path="loans" element={<Loans />} />
           <Route
             path="overdue"

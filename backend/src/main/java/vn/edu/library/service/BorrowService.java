@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import java.time.*;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
+import org.hibernate.Hibernate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.library.domain.*;
@@ -37,9 +38,18 @@ public class BorrowService {
   ) {}
 
   public Eligibility checkEligibility(Long readerId) {
-    var u = users.findById(readerId).orElseThrow(BusinessException::missing);
-    if (!(u instanceof Reader r) || u.getStatus() != UserStatus.ACTIVE) throw BusinessException.bad(
-      "Bạn đọc không hoạt động."
+    User u = users.findById(readerId).orElseThrow(BusinessException::missing);
+    // A base User proxy may come from BorrowRequest.reader; resolve it before
+    // checking the concrete role subtype.
+    u = (User) Hibernate.unproxy(u);
+    if (!(u instanceof Reader r)) throw BusinessException.bad(
+      "Tài khoản được chọn không phải là bạn đọc."
+    );
+    if (u.getStatus() == UserStatus.LOCKED) throw BusinessException.bad(
+      "Tài khoản bạn đọc đã bị khóa."
+    );
+    if (u.getStatus() == UserStatus.INACTIVE) throw BusinessException.bad(
+      "Tài khoản bạn đọc đã ngừng hoạt động."
     );
     var rule = rules.findByReaderType(r.getReaderType()).orElseThrow(BusinessException::missing);
     return new Eligibility(

@@ -20,4 +20,13 @@ public interface BookItemRepository
   @Lock(LockModeType.PESSIMISTIC_WRITE)
   @Query("select i from BookItem i where i.barcode = :barcode")
   Optional<BookItem> lockByBarcode(@Param("barcode") String barcode);
+
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
+  @Query("select i from BookItem i where i.book.id = :bookId and i.status = :status and i.condition = :condition order by i.id")
+  List<BookItem> lockAvailableByBookId(
+    @Param("bookId") Long bookId,
+    @Param("status") Types.ItemStatus status,
+    @Param("condition") Types.ItemCondition condition,
+    org.springframework.data.domain.Pageable pageable
+  );
 }

@@ -57,14 +57,15 @@
     ]
   },
   "6052": {
-    "checked_at": "2026-10-03",
+    "checked_at": "2026-10-05",
     "research_status": "CHECKED_UNRESOLVED",
     "before_issues": "AUTHOR_METADATA_REVIEW",
     "updates": {},
     "sources": [
-      "https://csdlkhoahoc.hueuni.edu.vn/index.php/book/detail/6052"
+      "https://csdlkhoahoc.hueuni.edu.vn/index.php/book/detail/6052",
+      "https://csdlkhoahoc.hueuni.edu.vn/data/2026/9/Bia_sach_Chinh_tri_hoc_dai_cuong_8_2026.jpg"
     ],
-    "notes": "Đã đọc lại nguồn Đại học Huế và tra mục lục Thư viện Quốc gia; chưa đủ căn cứ bổ sung các trường còn thiếu cho đúng ấn bản.",
+    "notes": "Ảnh bìa xác nhận Nguyễn Thế Phúc chủ biên, NXB Đại học Thái Nguyên. Chưa có trang danh sách biên soạn để xác minh Nguyễn Thị Kiều Sương trong hồ sơ trùng 6054, nên giữ cờ khác biệt tác giả.",
     "searches": [
       {
         "query": "Giáo trình Chính trị học đại cương",
@@ -99,14 +100,18 @@
     ]
   },
   "5931": {
-    "checked_at": "2026-10-03",
-    "research_status": "CHECKED_UNRESOLVED",
+    "checked_at": "2026-10-05",
+    "research_status": "VERIFIED_UPDATE",
     "before_issues": "MISSING_PUBLISHER",
-    "updates": {},
+    "updates": {
+      "publisher": "NXB Đại học Huế"
+    },
     "sources": [
-      "https://csdlkhoahoc.hueuni.edu.vn/index.php/book/detail/5931"
+      "https://csdlkhoahoc.hueuni.edu.vn/index.php/book/detail/5931",
+      "https://hul.edu.vn/vi/unit_news/trung-tam-thong-tin-thu-vien/public-international-law-2",
+      "https://hul.edu.vn/upload/B%C3%ACa%20s%C3%A1ch.jpg"
     ],
-    "notes": "Đã đọc lại nguồn Đại học Huế và tra mục lục Thư viện Quốc gia; chưa đủ căn cứ bổ sung các trường còn thiếu cho đúng ấn bản.",
+    "notes": "Ảnh bìa trên trang giới thiệu của Thư viện Đại học Luật Huế ghi Hue University Publishing House, đúng nhan đề và Hồ Nhân Ái. Trang giới thiệu ngày 26/06/2026 nêu hiện chỉ có bản điện tử; bổ sung nhà xuất bản nhưng giữ kiểm tra định dạng, không tạo BookItem vật lý từ ISBN này.",
     "searches": [
       {
         "query": "Public International Law 2",
@@ -126,6 +131,9 @@
         "candidate_count": 0,
         "error": ""
       }
+    ],
+    "additional_issues": [
+      "ELECTRONIC_ONLY_REVIEW"
     ]
   },
   "5966": {
@@ -377,14 +385,17 @@
     ]
   },
   "5727": {
-    "checked_at": "2026-10-03",
-    "research_status": "CHECKED_UNRESOLVED",
+    "checked_at": "2026-10-05",
+    "research_status": "VERIFIED_UPDATE",
     "before_issues": "ISBN_INVALID",
-    "updates": {},
+    "updates": {
+      "author": "Đặng Lan Phương (Chủ biên), Đặng Út Phượng (Chủ biên), Trần Viết Nhi (Chủ biên), Đinh Lan Anh, Hoàng Thanh Phương, Đặng Văn Sơn, Vũ Thị Thúy"
+    },
     "sources": [
-      "https://csdlkhoahoc.hueuni.edu.vn/index.php/book/detail/5727"
+      "https://csdlkhoahoc.hueuni.edu.vn/index.php/book/detail/5727",
+      "https://csdlkhoahoc.hueuni.edu.vn/data/2025/10/giaotrinhf.jpg"
     ],
-    "notes": "Đã đọc lại nguồn Đại học Huế và tra mục lục Thư viện Quốc gia; chưa đủ căn cứ bổ sung các trường còn thiếu cho đúng ấn bản.",
+    "notes": "Đã đọc ảnh bìa đính kèm: xác nhận nhan đề, NXB Đại học Quốc gia Hà Nội và tên Đinh Lan Anh (nguồn gõ Định). Bìa trước không có ISBN; không dùng ISBN của sách STEAM cùng tên nhưng khác nhóm tác giả.",
     "searches": [
       {
         "query": "Giáo dục STEAM cho trẻ mầm non",
@@ -429,14 +440,15 @@
     ]
   },
   "5231": {
-    "checked_at": "2026-10-03",
+    "checked_at": "2026-10-05",
     "research_status": "CHECKED_UNRESOLVED",
     "before_issues": "EDITION_YEAR_REVIEW",
     "updates": {},
     "sources": [
-      "https://csdlkhoahoc.hueuni.edu.vn/index.php/book/detail/5231"
+      "https://csdlkhoahoc.hueuni.edu.vn/index.php/book/detail/5231",
+      "https://csdlkhoahoc.hueuni.edu.vn/data/2024/6/Cours_DDFLE_da_chinh.pdf"
     ],
-    "notes": "Đã đọc lại nguồn Đại học Huế và tra mục lục Thư viện Quốc gia; chưa đủ căn cứ bổ sung các trường còn thiếu cho đúng ấn bản.",
+    "notes": "Đã đọc trang tên PDF đính kèm: ghi Thừa Thiên Huế, 2024; hồ sơ công bố ghi 2025 và ISBN 9786326720242. PDF có thể là bản thảo trước xuất bản, chưa có trang bản quyền để kết luận. Giữ năm và ISBN nguồn, không tự sửa năm theo trang tên bản thảo.",
     "searches": [
       {
         "query": "LÝ LUẬN VÀ PHƯƠNG PHÁP DẠY HỌC TIẾNG PHÁP NGOẠI NGỮ",
@@ -456,6 +468,9 @@
         "candidate_count": 0,
         "error": "HTTPSConnectionPool(host='opac.nlv.gov.vn', port=443): Read timed out. (read timeout=10)"
       }
+    ],
+    "additional_issues": [
+      "EDITION_YEAR_REVIEW"
     ]
   },
   "5631": {
@@ -690,14 +705,16 @@
     ]
   },
   "5692": {
-    "checked_at": "2026-10-03",
+    "checked_at": "2026-10-05",
     "research_status": "CHECKED_UNRESOLVED",
     "before_issues": "AUTHOR_METADATA_REVIEW",
     "updates": {},
     "sources": [
-      "https://csdlkhoahoc.hueuni.edu.vn/index.php/book/detail/5692"
+      "https://csdlkhoahoc.hueuni.edu.vn/index.php/book/detail/5692",
+      "https://csdlkhoahoc.hueuni.edu.vn/data/2024/7/OK-Sach_Logistics_can_ban_Final_20_7_2024.pdf",
+      "https://csdlkhoahoc.hueuni.edu.vn/index.php/book/detail/5311"
     ],
-    "notes": "Đã đọc lại nguồn Đại học Huế và tra mục lục Thư viện Quốc gia; chưa đủ căn cứ bổ sung các trường còn thiếu cho đúng ấn bản.",
+    "notes": "Đã đọc PDF gắn với hồ sơ 5311: trang 1 xác nhận năm đồng chủ biên; trang 10 (trang in 2) phân công Trần Văn Bão, Nguyễn Thái Bình, Trần Thái Hòa biên soạn chương 3 và Phạm Thị Thanh Xuân tham gia chương 6. Các danh sách khác nhau đều là người tham gia cùng giáo trình, không phải hai ấn bản. Giữ danh sách nguồn và bản trùng để truy vết.",
     "searches": [
       {
         "query": "Quản trị Logistics căn bản",
@@ -705,6 +722,9 @@
         "candidate_count": 1,
         "error": ""
       }
+    ],
+    "resolved_issues": [
+      "AUTHOR_METADATA_REVIEW"
     ]
   },
   "5540": {
@@ -762,14 +782,14 @@
     ]
   },
   "5910": {
-    "checked_at": "2026-10-03",
+    "checked_at": "2026-10-05",
     "research_status": "CHECKED_UNRESOLVED",
     "before_issues": "ISBN_MISSING",
     "updates": {},
     "sources": [
       "https://csdlkhoahoc.hueuni.edu.vn/index.php/book/detail/5910"
     ],
-    "notes": "Đã đọc lại nguồn Đại học Huế và tra mục lục Thư viện Quốc gia; chưa đủ căn cứ bổ sung các trường còn thiếu cho đúng ấn bản.",
+    "notes": "Đợt tra cứu tiếp theo theo nhan đề và nhóm tác giả chưa tìm được nguồn xác nhận ISBN đúng ấn bản. Trang nguồn không có tệp đính kèm để đọc trang bản quyền. Giữ nguyên dữ liệu; cần bổ sung ảnh trang bản quyền hoặc biểu ghi thư viện đúng tác giả, năm.",
     "searches": [
       {
         "query": "Cú pháp học Ngữ pháp tiếng Nhật 2",
@@ -837,14 +857,14 @@
     ]
   },
   "5357": {
-    "checked_at": "2026-10-03",
+    "checked_at": "2026-10-05",
     "research_status": "CHECKED_UNRESOLVED",
     "before_issues": "ISBN_MISSING;MISSING_PUBLISHER",
     "updates": {},
     "sources": [
       "https://csdlkhoahoc.hueuni.edu.vn/index.php/book/detail/5357"
     ],
-    "notes": "Đã đọc lại nguồn Đại học Huế và tra mục lục Thư viện Quốc gia; chưa đủ căn cứ bổ sung các trường còn thiếu cho đúng ấn bản.",
+    "notes": "Đợt tra cứu tiếp theo theo nhan đề và nhóm tác giả chưa tìm được nguồn xác nhận ISBN đúng ấn bản. Trang nguồn không có tệp đính kèm để đọc trang bản quyền. Giữ nguyên dữ liệu; cần bổ sung ảnh trang bản quyền hoặc biểu ghi thư viện đúng tác giả, năm.",
     "searches": [
       {
         "query": "Phương ngữ học",
@@ -1098,14 +1118,14 @@
     ]
   },
   "5192": {
-    "checked_at": "2026-10-03",
+    "checked_at": "2026-10-05",
     "research_status": "CHECKED_UNRESOLVED",
     "before_issues": "ISBN_MISSING",
     "updates": {},
     "sources": [
       "https://csdlkhoahoc.hueuni.edu.vn/index.php/book/detail/5192"
     ],
-    "notes": "Đã đọc lại nguồn Đại học Huế và tra mục lục Thư viện Quốc gia; chưa đủ căn cứ bổ sung các trường còn thiếu cho đúng ấn bản.",
+    "notes": "Đợt tra cứu tiếp theo theo nhan đề và nhóm tác giả chưa tìm được nguồn xác nhận ISBN đúng ấn bản. Trang nguồn không có tệp đính kèm để đọc trang bản quyền. Giữ nguyên dữ liệu; cần bổ sung ảnh trang bản quyền hoặc biểu ghi thư viện đúng tác giả, năm.",
     "searches": [
       {
         "query": "Kiểm toán căn bản",
@@ -1635,14 +1655,17 @@
     ]
   },
   "5092": {
-    "checked_at": "2026-10-03",
-    "research_status": "CHECKED_UNRESOLVED",
+    "checked_at": "2026-10-04",
+    "research_status": "VERIFIED_UPDATE",
     "before_issues": "POSSIBLE_DUPLICATE_TITLE",
-    "updates": {},
+    "updates": {
+      "isbn_raw": "9786043995237"
+    },
     "sources": [
-      "https://csdlkhoahoc.hueuni.edu.vn/index.php/book/detail/5092"
+      "https://csdlkhoahoc.hueuni.edu.vn/index.php/book/detail/5092",
+      "https://hdgsnn.gov.vn/files/anhbaiviet/files/2024/9_LLKH-LDPhung-2024.pdf"
     ],
-    "notes": "Đã đọc lại nguồn Đại học Huế và tra mục lục Thư viện Quốc gia; chưa đủ căn cứ bổ sung các trường còn thiếu cho đúng ấn bản.",
+    "notes": "Chuẩn hóa chuỗi ISBN có ký tự q theo mã ghi rõ trong hồ sơ đồng chủ biên. Nguồn xác nhận Nguyễn Minh Hoàn và Lê Đình Phùng đồng chủ biên; hồ sơ 5230 chỉ kê Nguyễn Minh Hoàn. Giữ danh sách tác giả gốc, không tự đổi tên Lê Thị Lan Phương theo cách viết rút gọn Lê Lan Phương trong lý lịch.",
     "searches": [
       {
         "query": "CHỌN GIỐNG VÀ NHÂN GIỐNG VẬT NUÔI",
@@ -1656,6 +1679,9 @@
         "candidate_count": 0,
         "error": ""
       }
+    ],
+    "resolved_issues": [
+      "AUTHOR_METADATA_REVIEW"
     ]
   },
   "5144": {
@@ -1756,14 +1782,15 @@
     ]
   },
   "5046": {
-    "checked_at": "2026-10-03",
+    "checked_at": "2026-10-05",
     "research_status": "CHECKED_UNRESOLVED",
     "before_issues": "ISBN_MISSING;POSSIBLE_DUPLICATE_TITLE",
     "updates": {},
     "sources": [
-      "https://csdlkhoahoc.hueuni.edu.vn/index.php/book/detail/5046"
+      "https://csdlkhoahoc.hueuni.edu.vn/index.php/book/detail/5046",
+      "https://elib.duytan.edu.vn/Sach/Detail/88404"
     ],
-    "notes": "Đã đọc lại nguồn Đại học Huế và tra mục lục Thư viện Quốc gia; chưa đủ căn cứ bổ sung các trường còn thiếu cho đúng ấn bản.",
+    "notes": "Đã đối chiếu mục lục Đại học Duy Tân: ISBN 9786048882358 thuộc giáo trình năm 2019, NXB Dân trí, Nguyễn Thị Bích Hà chủ biên. Khác nhóm Nguyễn Thị Hương Trà và năm 2023 của hồ sơ này; loại kết quả đó, giữ thiếu ISBN.",
     "searches": [
       {
         "query": "Giáo trình từ vựng học tiếng Nhật",
@@ -1774,14 +1801,15 @@
     ]
   },
   "5234": {
-    "checked_at": "2026-10-03",
+    "checked_at": "2026-10-05",
     "research_status": "CHECKED_UNRESOLVED",
     "before_issues": "ISBN_MISSING;POSSIBLE_DUPLICATE_TITLE",
     "updates": {},
     "sources": [
-      "https://csdlkhoahoc.hueuni.edu.vn/index.php/book/detail/5234"
+      "https://csdlkhoahoc.hueuni.edu.vn/index.php/book/detail/5234",
+      "https://elib.duytan.edu.vn/Sach/Detail/88404"
     ],
-    "notes": "Đã đọc lại nguồn Đại học Huế và tra mục lục Thư viện Quốc gia; chưa đủ căn cứ bổ sung các trường còn thiếu cho đúng ấn bản.",
+    "notes": "Đã đối chiếu mục lục Đại học Duy Tân: ISBN 9786048882358 thuộc giáo trình năm 2019, NXB Dân trí, Nguyễn Thị Bích Hà chủ biên. Khác nhóm Nguyễn Thị Hương Trà và năm 2023 của hồ sơ này; loại kết quả đó, giữ thiếu ISBN.",
     "searches": [
       {
         "query": "Giáo trình từ vựng học tiếng Nhật",
@@ -1882,14 +1910,17 @@
     ]
   },
   "5230": {
-    "checked_at": "2026-10-03",
-    "research_status": "CHECKED_UNRESOLVED",
+    "checked_at": "2026-10-04",
+    "research_status": "VERIFIED_UPDATE",
     "before_issues": "ISBN_MISSING;POSSIBLE_DUPLICATE_TITLE",
-    "updates": {},
+    "updates": {
+      "isbn_raw": "9786043995237"
+    },
     "sources": [
-      "https://csdlkhoahoc.hueuni.edu.vn/index.php/book/detail/5230"
+      "https://csdlkhoahoc.hueuni.edu.vn/index.php/book/detail/5230",
+      "https://hdgsnn.gov.vn/files/anhbaiviet/files/2024/9_LLKH-LDPhung-2024.pdf"
     ],
-    "notes": "Đã đọc lại nguồn Đại học Huế và tra mục lục Thư viện Quốc gia; chưa đủ căn cứ bổ sung các trường còn thiếu cho đúng ấn bản.",
+    "notes": "Hồ sơ khoa học của đồng chủ biên Lê Đình Phùng xác nhận nhan đề, NXB Đại học Huế, năm 2023 và ISBN 9786043995237. Bổ sung ISBN để liên kết với hồ sơ 5092 cùng ấn bản; không lấy ISBN của sách Di truyền và Giống vật nuôi năm 2019.",
     "searches": [
       {
         "query": "Chọn giống và nhân giống vật nuôi",
@@ -1999,14 +2030,14 @@
     ]
   },
   "4996": {
-    "checked_at": "2026-10-03",
+    "checked_at": "2026-10-05",
     "research_status": "CHECKED_UNRESOLVED",
     "before_issues": "ISBN_MISSING",
     "updates": {},
     "sources": [
       "https://csdlkhoahoc.hueuni.edu.vn/index.php/book/detail/4996"
     ],
-    "notes": "Đã đọc lại nguồn Đại học Huế và tra mục lục Thư viện Quốc gia; chưa đủ căn cứ bổ sung các trường còn thiếu cho đúng ấn bản.",
+    "notes": "Đợt tra cứu tiếp theo theo nhan đề và nhóm tác giả chưa tìm được nguồn xác nhận ISBN đúng ấn bản. Trang nguồn không có tệp đính kèm để đọc trang bản quyền. Giữ nguyên dữ liệu; cần bổ sung ảnh trang bản quyền hoặc biểu ghi thư viện đúng tác giả, năm.",
     "searches": [
       {
         "query": "Giáo trình giáo dục di sản trong nhà trường phổ thông",
@@ -2079,14 +2110,15 @@
     ]
   },
   "4931": {
-    "checked_at": "2026-10-03",
+    "checked_at": "2026-10-05",
     "research_status": "CHECKED_UNRESOLVED",
     "before_issues": "ISBN_MISSING",
     "updates": {},
     "sources": [
-      "https://csdlkhoahoc.hueuni.edu.vn/index.php/book/detail/4931"
+      "https://csdlkhoahoc.hueuni.edu.vn/index.php/book/detail/4931",
+      "https://csdlkhoahoc.hueuni.edu.vn/data/2021/6/Pham_Hong_Son_%28cb%29_GIAO_TRINH_MIEN_DICH_HOC_THU_Y_NXB_DHH_2020.pdf"
     ],
-    "notes": "Đã đọc lại nguồn Đại học Huế và tra mục lục Thư viện Quốc gia; chưa đủ căn cứ bổ sung các trường còn thiếu cho đúng ấn bản.",
+    "notes": "Tra cứu tìm được PDF chính thức của Đại học Huế, đúng Phạm Hồng Sơn và Bùi Thị Hiền nhưng trang tên/biên mục ghi 2020, trong khi hồ sơ hiện ghi 2023. Chưa chứng minh cùng ấn bản; không tự đổi năm hoặc dùng mã GT/296-2020 làm ISBN.",
     "searches": [
       {
         "query": "Giáo trình Miễn dịch học Thú y",
@@ -2094,6 +2126,9 @@
         "candidate_count": 4,
         "error": ""
       }
+    ],
+    "additional_issues": [
+      "EDITION_YEAR_REVIEW"
     ]
   },
   "4886": {

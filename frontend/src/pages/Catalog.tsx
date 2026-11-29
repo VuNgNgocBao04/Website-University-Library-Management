@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { BookCard } from '../components/BookCard';
 import { api } from '../api';
@@ -52,15 +52,102 @@ export function Catalog() {
   });
   const [page, setPage] = useState(0);
   const [create, setCreate] = useState(false);
+  const [suggestions, setSuggestions] = useState<Book[]>([]);
+  const [suggestionsOpen, setSuggestionsOpen] = useState(false);
+  const [suggestionLoading, setSuggestionLoading] = useState(false);
+  const [activeSuggestion, setActiveSuggestion] = useState(-1);
+  const [publisherSuggestions, setPublisherSuggestions] = useState<string[]>([]);
+  const [publisherSuggestionsOpen, setPublisherSuggestionsOpen] = useState(false);
+  const [publisherSuggestionLoading, setPublisherSuggestionLoading] = useState(false);
+  const [activePublisherSuggestion, setActivePublisherSuggestion] = useState(-1);
+  const currentYear = new Date().getFullYear();
   const params = new URLSearchParams({ page: String(page), size: '12' });
   Object.entries(filters).forEach(([k, v]) => {
     if (v !== '' && v !== false) params.set(k, String(v));
   });
   const query = useQuery<Page<Book>>('/books?' + params);
   const cats = useQuery<Category[]>('/categories');
+  useEffect(() => {
+    const keyword = filters.q.trim();
+    setActiveSuggestion(-1);
+    if (!keyword) {
+      setSuggestions([]);
+      setSuggestionLoading(false);
+      setSuggestionsOpen(false);
+      return;
+    }
+
+    let current = true;
+    setSuggestions([]);
+    setSuggestionLoading(true);
+    const timer = window.setTimeout(() => {
+      const suggestionParams = new URLSearchParams({ q: keyword, page: '0', size: '6' });
+      api<Page<Book>>('/books?' + suggestionParams)
+        .then((result) => {
+          if (current) setSuggestions(result.content);
+        })
+        .catch(() => {
+          if (current) setSuggestions([]);
+        })
+        .finally(() => {
+          if (current) setSuggestionLoading(false);
+        });
+    }, 220);
+    return () => {
+      current = false;
+      window.clearTimeout(timer);
+    };
+  }, [filters.q]);
+  useEffect(() => {
+    const keyword = filters.publisher.trim();
+    setActivePublisherSuggestion(-1);
+    if (!keyword) {
+      setPublisherSuggestions([]);
+      setPublisherSuggestionLoading(false);
+      setPublisherSuggestionsOpen(false);
+      return;
+    }
+
+    let current = true;
+    setPublisherSuggestions([]);
+    setPublisherSuggestionLoading(true);
+    const timer = window.setTimeout(() => {
+      const suggestionParams = new URLSearchParams({ publisher: keyword, page: '0', size: '100' });
+      api<Page<Book>>('/books?' + suggestionParams)
+        .then((result) => {
+          if (current) {
+            setPublisherSuggestions(
+              [...new Set(result.content.map((book) => book.publisher?.trim()).filter(Boolean) as string[])]
+                .sort((a, b) => a.localeCompare(b, 'vi'))
+                .slice(0, 8),
+            );
+          }
+        })
+        .catch(() => {
+          if (current) setPublisherSuggestions([]);
+        })
+        .finally(() => {
+          if (current) setPublisherSuggestionLoading(false);
+        });
+    }, 220);
+    return () => {
+      current = false;
+      window.clearTimeout(timer);
+    };
+  }, [filters.publisher]);
   const update = (k: string, v: string | boolean) => {
     setFilters({ ...filters, [k]: v });
     setPage(0);
+  };
+  const chooseSuggestion = (book: Book) => {
+    update('q', book.title);
+    setSuggestionsOpen(false);
+    setActiveSuggestion(-1);
+  };
+  const choosePublisherSuggestion = (publisher: string) => {
+    update('publisher', publisher);
+    setPublisherSuggestionsOpen(false);
+    setActivePublisherSuggestion(-1);
   };
   return (
     <>
@@ -116,13 +203,88 @@ export function Catalog() {
             <label className="form-label" htmlFor="search">
               Tìm kiếm sách
             </label>
-            <input
-              id="search"
-              className="form-control"
-              placeholder="Tên sách, tác giả hoặc ISBN…"
-              value={filters.q}
-              onChange={(e) => update('q', e.target.value)}
-            />
+            <div
+              className="catalog-search-wrap"
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null))
+                  setSuggestionsOpen(false);
+              }}
+            >
+              <input
+                id="search"
+                className="form-control"
+                placeholder="Tên sách, tác giả hoặc ISBN…"
+                value={filters.q}
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded={suggestionsOpen && Boolean(filters.q.trim())}
+                aria-controls="book-search-suggestions"
+                aria-activedescendant={activeSuggestion >= 0 ? `book-suggestion-${activeSuggestion}` : undefined}
+                onFocus={() => {
+                  if (filters.q.trim()) setSuggestionsOpen(true);
+                }}
+                onChange={(e) => {
+                  update('q', e.target.value);
+                  setSuggestionsOpen(Boolean(e.target.value.trim()));
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') {
+                    setSuggestionsOpen(false);
+                    setActiveSuggestion(-1);
+                  } else if (e.key === 'ArrowDown' && suggestions.length) {
+                    e.preventDefault();
+                    setSuggestionsOpen(true);
+                    setActiveSuggestion((index) => Math.min(index + 1, suggestions.length - 1));
+                  } else if (e.key === 'ArrowUp' && suggestions.length) {
+                    e.preventDefault();
+                    setActiveSuggestion((index) => Math.max(index - 1, 0));
+                  } else if (e.key === 'Enter' && activeSuggestion >= 0) {
+                    e.preventDefault();
+                    chooseSuggestion(suggestions[activeSuggestion]);
+                  }
+                }}
+              />
+              {suggestionsOpen && filters.q.trim() && (
+                <div
+                  id="book-search-suggestions"
+                  className="catalog-suggestions"
+                  role="listbox"
+                  aria-label="Gợi ý sách theo từ khóa"
+                >
+                  <div className="catalog-suggestion-heading">
+                    <span>Gợi ý tìm kiếm</span>
+                    <small>Tiếp tục nhập để thu hẹp kết quả</small>
+                  </div>
+                  {suggestionLoading ? (
+                    <div className="catalog-suggestion-status" role="status">
+                      Đang tìm gợi ý…
+                    </div>
+                  ) : suggestions.length ? (
+                    suggestions.map((book, index) => (
+                      <button
+                        id={`book-suggestion-${index}`}
+                        key={book.id}
+                        type="button"
+                        className={
+                          'catalog-suggestion' + (activeSuggestion === index ? ' active' : '')
+                        }
+                        role="option"
+                        aria-selected={activeSuggestion === index}
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => chooseSuggestion(book)}
+                      >
+                        <span className="catalog-suggestion-title">{book.title}</span>
+                        <span className="catalog-suggestion-meta">
+                          {book.author} · {book.publicationYear} · {book.isbn}
+                        </span>
+                      </button>
+                    ))
+                  ) : (
+                    <div className="catalog-suggestion-status">Không có gợi ý phù hợp.</div>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
           <div className="col-md-4 col-lg-3">
             <label className="form-label" htmlFor="filter-category">
@@ -176,21 +338,108 @@ export function Catalog() {
               ['publisher', 'Nhà xuất bản'],
               ['yearFrom', 'Từ năm'],
               ['yearTo', 'Đến năm'],
-            ].map(([k, l]) => (
-              <div className="col-md-4" key={k}>
-                <label className="form-label" htmlFor={'filter-' + k}>
-                  {l}
-                </label>
-                <input
-                  id={'filter-' + k}
-                  className="form-control"
-                  type={k === 'publisher' ? 'text' : 'number'}
-                  value={filters[k as keyof typeof filters] as string}
-                  onChange={(e) => update(k, e.target.value)}
-                />
-              </div>
-            ))}
+            ].map(([k, l]) => {
+              const isYear = k !== 'publisher';
+              return (
+                <div className="col-md-4" key={k}>
+                  <label className="form-label" htmlFor={'filter-' + k}>
+                    {l}
+                  </label>
+                  {isYear ? (
+                    <input
+                      id={'filter-' + k}
+                      className="form-control catalog-year-input"
+                      type="number"
+                      min={1000}
+                      max={currentYear}
+                      step={1}
+                      list="publication-years"
+                      inputMode="numeric"
+                      placeholder="Nhập hoặc chọn năm"
+                      value={filters[k as keyof typeof filters] as string}
+                      onChange={(e) => update(k, e.target.value)}
+                    />
+                  ) : (
+                    <div
+                      className="catalog-search-wrap"
+                      onBlur={(e) => {
+                        if (!e.currentTarget.contains(e.relatedTarget as Node | null))
+                          setPublisherSuggestionsOpen(false);
+                      }}
+                    >
+                      <input
+                        id="filter-publisher"
+                        className="form-control"
+                        placeholder="Nhập tên nhà xuất bản…"
+                        value={filters.publisher}
+                        role="combobox"
+                        aria-autocomplete="list"
+                        aria-expanded={publisherSuggestionsOpen && Boolean(filters.publisher.trim())}
+                        aria-controls="publisher-suggestions"
+                        aria-activedescendant={activePublisherSuggestion >= 0 ? `publisher-suggestion-${activePublisherSuggestion}` : undefined}
+                        onFocus={() => {
+                          if (filters.publisher.trim()) setPublisherSuggestionsOpen(true);
+                        }}
+                        onChange={(e) => {
+                          update('publisher', e.target.value);
+                          setPublisherSuggestionsOpen(Boolean(e.target.value.trim()));
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Escape') {
+                            setPublisherSuggestionsOpen(false);
+                            setActivePublisherSuggestion(-1);
+                          } else if (e.key === 'ArrowDown' && publisherSuggestions.length) {
+                            e.preventDefault();
+                            setPublisherSuggestionsOpen(true);
+                            setActivePublisherSuggestion((index) => Math.min(index + 1, publisherSuggestions.length - 1));
+                          } else if (e.key === 'ArrowUp' && publisherSuggestions.length) {
+                            e.preventDefault();
+                            setActivePublisherSuggestion((index) => Math.max(index - 1, 0));
+                          } else if (e.key === 'Enter' && activePublisherSuggestion >= 0) {
+                            e.preventDefault();
+                            choosePublisherSuggestion(publisherSuggestions[activePublisherSuggestion]);
+                          }
+                        }}
+                      />
+                      {publisherSuggestionsOpen && filters.publisher.trim() && (
+                        <div id="publisher-suggestions" className="catalog-suggestions" role="listbox" aria-label="Gợi ý nhà xuất bản">
+                          <div className="catalog-suggestion-heading">
+                            <span>Gợi ý nhà xuất bản</span>
+                            <small>Tiếp tục nhập để thu hẹp kết quả</small>
+                          </div>
+                          {publisherSuggestionLoading ? (
+                            <div className="catalog-suggestion-status" role="status">Đang tìm gợi ý…</div>
+                          ) : publisherSuggestions.length ? (
+                            publisherSuggestions.map((publisher, index) => (
+                              <button
+                                id={`publisher-suggestion-${index}`}
+                                key={publisher}
+                                type="button"
+                                className={'catalog-suggestion' + (activePublisherSuggestion === index ? ' active' : '')}
+                                role="option"
+                                aria-selected={activePublisherSuggestion === index}
+                                onMouseDown={(e) => e.preventDefault()}
+                                onClick={() => choosePublisherSuggestion(publisher)}
+                              >
+                                <span className="catalog-suggestion-title">{publisher}</span>
+                              </button>
+                            ))
+                          ) : (
+                            <div className="catalog-suggestion-status">Không có nhà xuất bản phù hợp.</div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
+          <datalist id="publication-years">
+            {Array.from({ length: Math.max(0, currentYear - 1899) }, (_, index) => (
+              <option key={currentYear - index} value={currentYear - index} />
+            ))}
+          </datalist>
         </details>
       </section>
       <QueryState {...query}>
@@ -230,6 +479,7 @@ export function BookDetail() {
   const [modal, setModal] = useState<'edit' | 'add' | 'logs' | null>(null);
   const [item, setItem] = useState<Item | null>(null);
   const [file, setFile] = useState<File>();
+  const [borrowRequestSent, setBorrowRequestSent] = useState(false);
   const locationOnly = item != null && ['ON_LOAN', 'LOST', 'WITHDRAWN'].includes(item.status);
   const reload = () => {
     book.reload();
@@ -323,14 +573,40 @@ export function BookDetail() {
                       {b.availableItems} cuốn {b.deleted && '· Đầu sách đã xóa mềm'}
                     </dd>
                   </dl>
-                  <p className="text-secondary mt-4">{b.description || 'Chưa có mô tả.'}</p>
+                  <p className="text-secondary mt-4">
+                    {b.description?.startsWith('Danh sách tác giả theo nguồn:')
+                      ? `Danh sách tác giả: ${b.author}`
+                      : b.description || 'Chưa có mô tả.'}
+                  </p>
                   {!staff && (
-                    <div className="alert alert-info mt-3">
-                      <strong>Mượn sách tại quầy</strong>
-                      <p className="mb-0">
-                        Ghi lại mã vạch cuốn sẵn có và liên hệ thủ thư. Phiếu mượn được lập khi giao
-                        sách thực tế.
-                      </p>
+                    <div className="mt-3">
+                      {borrowRequestSent ? (
+                        <div className="alert alert-success mb-0">
+                          Đã gửi yêu cầu. Theo dõi kết quả duyệt trong mục Lịch sử mượn. Khi yêu cầu
+                          được duyệt, bạn sẽ nhận thông báo để đến nhận sách.
+                        </div>
+                      ) : b.availableItems > 0 ? (
+                        <>
+                          <Action
+                            className="btn btn-primary"
+                            onClick={async () => {
+                              await api('/borrow-requests', 'POST', { bookId: b.id });
+                              setBorrowRequestSent(true);
+                              book.reload();
+                            }}
+                          >
+                            Đăng ký mượn online
+                          </Action>
+                          <p className="text-secondary small mt-2 mb-0">
+                            Lưu ý: Bạn cần đến nhận sách tại quầy trong vòng 1 ngày kể từ khi nhận
+                            được thông báo yêu cầu được duyệt.
+                          </p>
+                        </>
+                      ) : (
+                        <div className="alert alert-secondary mb-0">
+                          Hiện không còn cuốn sẵn có để đăng ký mượn online.
+                        </div>
+                      )}
                     </div>
                   )}
                   {staff && (

@@ -104,6 +104,8 @@ public final class Requests {
     @Size(max = 255) String note
   ) {}
 
+  public record BookRequest(@NotNull Long bookId) {}
+
   public record Return(
     @NotNull ItemCondition condition,
     @DecimalMin("0.00") @Digits(integer = 10, fraction = 2) BigDecimal damageFine,

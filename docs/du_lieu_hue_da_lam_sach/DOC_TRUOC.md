@@ -2,7 +2,7 @@
 
 Nguồn: bộ CSV 240 bản ghi đã tải. Không sửa file gốc và chưa nhập MySQL.
 
-Phân loại: {'READY': 137, 'REVIEW': 71, 'DUPLICATE': 13, 'EXCLUDED': 19}. Kiểm tra ISBN: {'VALID': 175, 'MISSING': 63, 'INVALID': 2}.
+Phân loại: {'READY': 139, 'REVIEW': 68, 'DUPLICATE': 14, 'EXCLUDED': 19}. Kiểm tra ISBN: {'VALID': 176, 'MISSING': 62, 'INVALID': 2}.
 
 - `tat_ca_240_da_chuan_hoa.csv`: đủ 240 dòng và source_id gốc để ghép bìa.
 - `sach_de_xuat_nhap.csv`: đạt kiểm tra kỹ thuật, ISBN hợp lệ, không có xung đột đã phát hiện. Đây là đề xuất, không khẳng định mọi thông tin nguồn chính xác.

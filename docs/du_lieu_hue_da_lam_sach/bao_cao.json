@@ -2,14 +2,14 @@
   "input_rows": 240,
   "source_sha256": "a3e72865a9d239c1c15f16643d4ec047d7b558ed9f772da08e89b241715db228",
   "counts": {
-    "READY": 137,
-    "REVIEW": 71,
-    "DUPLICATE": 13,
+    "READY": 139,
+    "REVIEW": 68,
+    "DUPLICATE": 14,
     "EXCLUDED": 19
   },
   "isbn_status": {
-    "VALID": 175,
-    "MISSING": 63,
+    "VALID": 176,
+    "MISSING": 62,
     "INVALID": 2
   },
   "categories": {

@@ -76,6 +76,19 @@ export interface Receipt {
   note: string;
   details: Detail[];
 }
+export interface BorrowRequest {
+  id: number;
+  readerId: number;
+  readerName: string;
+  bookId: number;
+  title: string;
+  barcode: string;
+  location: string;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED' | 'FULFILLED' | 'EXPIRED';
+  createdAt: string;
+  expiresAt?: string;
+  resolvedBy?: string;
+}
 export interface Violation {
   loanClosedAt: string | null;
   id: number;

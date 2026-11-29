@@ -8,6 +8,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vn.edu.library.domain.Notification;
+import vn.edu.library.domain.Types.NotificationType;
 import vn.edu.library.dto.Views;
 import vn.edu.library.repository.*;
 import vn.edu.library.security.CurrentUser;
@@ -18,6 +20,7 @@ import vn.edu.library.security.CurrentUser;
 public class NotificationService {
 
   private final NotificationRepository notifications;
+  private final UserRepository users;
   private final CurrentUser current;
   private final JdbcTemplate jdbc;
   private final Clock clock;
@@ -52,6 +55,20 @@ public class NotificationService {
       java.sql.Timestamp.from(clock.instant()),
       current.id()
     );
+  }
+
+  public void borrowRequestApproved(Long readerId, String bookTitle, Long requestId, Instant at) {
+    var notification = new Notification();
+    notification.setRecipient(users.getReferenceById(readerId));
+    notification.setTitle("Yêu cầu mượn đã được duyệt");
+    notification.setContent(
+      "Yêu cầu mượn sách \"" + bookTitle +
+      "\" đã được duyệt. Vui lòng đến quầy nhận sách trong vòng 1 ngày kể từ thông báo này."
+    );
+    notification.setType(NotificationType.GENERAL);
+    notification.setCreatedAt(at);
+    notification.setDedupKey("BORROW_REQUEST_APPROVED:" + requestId);
+    notifications.save(notification);
   }
 
   @Scheduled(

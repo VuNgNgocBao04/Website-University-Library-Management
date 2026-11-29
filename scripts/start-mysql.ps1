@@ -25,7 +25,7 @@ $settings = Join-Path $local 'env.ps1'
 if (!(Test-Path $settings)) {
   $dbPassword = [Guid]::NewGuid().ToString('N')
   $demoPassword = 'Demo-' + [Guid]::NewGuid().ToString('N').Substring(0,14)
-  @("`$env:DB_PASSWORD='$dbPassword'", "`$env:DEMO_PASSWORD='$demoPassword'", "`$env:SPRING_PROFILES_ACTIVE='local'", "`$env:JAVA_HOME='C:\Program Files\Java\jdk-17'") | Set-Content $settings
+  @("`$env:DB_PASSWORD='$dbPassword'", "`$env:DEMO_PASSWORD='$demoPassword'", "`$env:SPRING_PROFILES_ACTIVE='local'", "`$env:PORT='18081'", "`$env:JAVA_HOME='C:\Program Files\Java\jdk-25'") | Set-Content $settings
   $sql = "CREATE DATABASE IF NOT EXISTS library CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; CREATE DATABASE IF NOT EXISTS library_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; CREATE USER IF NOT EXISTS 'library'@'localhost' IDENTIFIED BY '$dbPassword'; GRANT ALL ON library.* TO 'library'@'localhost'; GRANT ALL ON library_test.* TO 'library'@'localhost';"
   & "$bin\mysql.exe" --no-defaults --host=127.0.0.1 --port=3307 --user=root --execute=$sql
   if ($LASTEXITCODE -ne 0) { throw 'Database setup failed' }

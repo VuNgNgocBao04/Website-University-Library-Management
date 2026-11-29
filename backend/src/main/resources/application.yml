@@ -1,5 +1,5 @@
 server:
-  port: ${PORT:8080}
+  port: ${PORT:18081}
   tomcat:
     # Drain modest oversized uploads so clients can receive the JSON 413 response.
     max-swallow-size: 10MB

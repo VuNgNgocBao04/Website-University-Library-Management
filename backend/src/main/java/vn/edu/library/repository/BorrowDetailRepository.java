@@ -12,4 +12,5 @@ public interface BorrowDetailRepository
   long countByBorrowReceiptReaderIdAndClosedAtIsNull(Long readerId);
   List<BorrowDetail> findByClosedAtIsNull();
   boolean existsByBookItemBookIdAndClosedAtIsNull(Long bookId);
+  boolean existsByBookItemIdAndClosedAtIsNull(Long bookItemId);
 }

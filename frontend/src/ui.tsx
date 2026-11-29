@@ -20,6 +20,7 @@ const labels: Record<string, string> = {
   LOCKED: 'Đã khóa',
   INACTIVE: 'Ngừng hoạt động',
   AVAILABLE: 'Sẵn sàng',
+  RESERVED: 'Đang giữ theo yêu cầu',
   ON_LOAN: 'Đang mượn',
   GOOD: 'Tốt',
   DAMAGED: 'Hỏng',
@@ -28,6 +29,12 @@ const labels: Record<string, string> = {
   BORROWING: 'Đang mượn',
   PARTIALLY_RETURNED: 'Đã trả một phần',
   RETURNED: 'Đã đóng phiếu',
+  PENDING: 'Chờ duyệt',
+  APPROVED: 'Đã duyệt · chờ nhận sách',
+  REJECTED: 'Đã từ chối',
+  CANCELLED: 'Đã hủy',
+  FULFILLED: 'Đã giao sách',
+  EXPIRED: 'Hết hạn nhận sách',
   OPEN: 'Chưa xử lý',
   RESOLVED: 'Đã xử lý',
   OVERDUE: 'Quá hạn',
@@ -78,6 +85,11 @@ export function useQuery<T>(path: string) {
   const [error, setError] = useState<unknown>();
   const [loading, setLoading] = useState(true);
   const [version, setVersion] = useState(0);
+  useEffect(() => {
+    const refresh = () => setVersion((v) => v + 1);
+    window.addEventListener('library-data-changed', refresh);
+    return () => window.removeEventListener('library-data-changed', refresh);
+  }, []);
   useEffect(() => {
     let live = true;
     setLoading(true);

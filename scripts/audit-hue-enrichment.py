@@ -63,7 +63,8 @@ write('ket_qua_ra_soat_93.csv', outcomes)
 counts = Counter(r['after_status'] for r in outcomes)
 issues = Counter(issue for r in outcomes if r['after_status'] == 'REVIEW'
                  for issue in r['remaining_issues'].split(';') if issue)
-text = f'''# Kết quả rà soát 93 bản ghi — 03/10/2026
+latest_review = max(r['checked_at'] for r in reviews.values())
+text = f'''# Kết quả rà soát 93 bản ghi — cập nhật {latest_review}
 
 Đã tra nguồn Đại học Huế, các tệp đính kèm và mục lục thư viện. Chưa nhập MySQL; không thay đổi frontend/backend.
 
@@ -93,6 +94,8 @@ text += '\n'.join(f'- `{key}`: {value} bản.' for key, value in issues.most_com
 text += '''
 
 Cần trang bản quyền cho các bản chưa rõ ISBN/năm; bài giảng nội bộ có thể không có ISBN. Danh sách tác giả dài được giữ đầy đủ, cần thống nhất cách lưu trước khi nhập. Chưa thay đổi cấu trúc database để giải quyết những trường hợp này.
+
+`ELECTRONIC_ONLY_REVIEW`: nguồn thư viện cho biết hiện chỉ có bản điện tử. Không tự tạo cuốn vật lý (BookItem) từ bản này; cần xác minh có bản in hoặc quyết định cách biên mục phù hợp phạm vi ứng dụng.
 
 Kiểm chứng đã chạy: đủ 240 source_id, giữ nguyên các trường gốc, checksum và tính duy nhất ISBN trong danh sách đề xuất, liên kết bản trùng hợp lệ, giới hạn trường bắt buộc và mã băm file nguồn. READY chỉ là đạt các kiểm tra hiện có, không phải xác minh toàn bộ ấn bản thực tế.
 

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../auth';
 import {
@@ -16,15 +16,18 @@ import {
   money,
   options,
 } from '../ui';
-import type { Account, Detail, Page, Payment, Receipt, Violation } from '../types';
+import type { Account, BorrowRequest, Detail, Page, Payment, Receipt, Violation } from '../types';
 export function Loans({
   current = false,
   overdue = false,
+  detail = false,
 }: {
   current?: boolean;
   overdue?: boolean;
+  detail?: boolean;
 }) {
   const { user } = useAuth();
+  const { readerId: routeReaderId } = useParams();
   const librarian = user!.role === 'LIBRARIAN';
   const [page, setPage] = useState(0);
   const [readerId, setReaderId] = useState('');
@@ -36,7 +39,7 @@ export function Loans({
     ? '/loans/mine/current'
     : overdue
       ? '/loans/overdue'
-      : `/loans?page=${page}&size=10&${readerId ? 'readerId=' + readerId + '&' : ''}${status ? 'status=' + status : ''}`;
+      : `/loans?page=${page}&size=100&${detail ? 'readerId=' + routeReaderId : readerId ? 'readerId=' + readerId + '&' : ''}${!detail && status ? 'status=' + status : ''}`;
   const q = useQuery<Page<Receipt> | Receipt[] | Detail[]>(endpoint);
   const receipts = current
     ? []
@@ -44,6 +47,12 @@ export function Loans({
       ? (q.data as Receipt[]) || []
       : (q.data as Page<Receipt>)?.content || [];
   const details = current ? (q.data as Detail[]) || [] : [];
+  const receiptGroups = new Map<number, Receipt[]>();
+  for (const receipt of receipts) {
+    const group = receiptGroups.get(receipt.readerId) || [];
+    group.push(receipt);
+    receiptGroups.set(receipt.readerId, group);
+  }
   const done = () => {
     setReturn(null);
     setLost(null);
@@ -102,7 +111,9 @@ export function Loans({
     <>
       <PageTitle
         title={
-          current
+          detail
+            ? 'Chi tiết lịch sử mượn'
+            : current
             ? 'Sách đang mượn'
             : overdue
               ? 'Theo dõi quá hạn'
@@ -110,18 +121,22 @@ export function Loans({
                 ? 'Lịch sử mượn sách'
                 : 'Mượn & trả sách'
         }
-        description="Mỗi cuốn có hạn trả riêng. Đóng phiếu không đồng nghĩa đã thanh toán hết phí."
+        description={detail ? 'Danh sách đầy đủ các phiếu mượn của bạn đọc.' : undefined}
         action={
-          librarian && (
+          detail ? (
+            <Link className="btn btn-outline-primary" to="/loans">← Quay lại danh sách</Link>
+          ) : librarian && (
             <button className="btn btn-primary" onClick={() => setCreate(true)}>
               ＋ Lập phiếu mượn
             </button>
           )
         }
       />
-      {!current && !overdue && (
-        <section className="panel mb-4">
-          <div className="row g-3">
+      {!current && !overdue && !detail && (
+        <>
+          <BorrowRequestsPanel onFulfilled={q.reload} />
+          <section className="panel mb-4">
+            <div className="row g-3">
             {user!.role !== 'READER' && (
               <div className="col-md-6">
                 <label className="form-label" htmlFor="reader-filter">
@@ -160,8 +175,9 @@ export function Loans({
                 ))}
               </select>
             </div>
-          </div>
-        </section>
+            </div>
+          </section>
+        </>
       )}
       <QueryState {...q}>
         {current ? (
@@ -173,21 +189,40 @@ export function Loans({
             )}
           </section>
         ) : receipts.length ? (
-          receipts.map((r) => (
-            <section className="panel mb-4" key={r.id}>
-              <div className="d-flex align-items-center justify-content-between flex-wrap gap-3 border-bottom pb-3 mb-2">
+          Array.from(receiptGroups.entries()).map(([readerId, readerReceipts]) => (
+            <section className="panel mb-4" key={readerId}>
+              <div className="d-flex align-items-center justify-content-between flex-wrap gap-3">
                 <div>
-                  <h2 className="h5 mb-1">
-                    Phiếu #{r.id} · {r.readerName}
-                  </h2>
+                  <h2 className="h5 mb-1">{user!.role === 'READER' ? 'Danh sách phiếu mượn' : readerReceipts[0].readerName}</h2>
                   <small className="text-secondary">
-                    {date(r.borrowDate)} · Thủ thư: {r.librarianName}
+                    {readerReceipts.length} phiếu · {readerReceipts.reduce((count, receipt) => count + receipt.details.length, 0)} cuốn
                   </small>
                 </div>
-                <Badge value={r.status} />
+                {detail ? null : (
+                  <Link className="btn btn-sm btn-outline-primary" to={`/loans/readers/${readerId}`}>
+                    Chi tiết
+                  </Link>
+                )}
               </div>
-              {r.note && <p className="text-secondary small mt-3">{r.note}</p>}
-              {r.details.map(renderDetail)}
+              {detail && (
+                <div id={`reader-receipts-${readerId}`} className="border-top mt-3 pt-2">
+                  {readerReceipts.map((r) => (
+                    <div className="border-bottom pb-3 mb-3" key={r.id}>
+                      <div className="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                        <div>
+                          <h3 className="h6 mb-1">Phiếu #{r.id}</h3>
+                          <small className="text-secondary">
+                            {date(r.borrowDate)} · Thủ thư: {r.librarianName}
+                          </small>
+                        </div>
+                        <Badge value={r.status} />
+                      </div>
+                      {r.note && <p className="text-secondary small mt-3">{r.note}</p>}
+                      {r.details.map(renderDetail)}
+                    </div>
+                  ))}
+                </div>
+              )}
             </section>
           ))
         ) : (
@@ -271,6 +306,95 @@ export function Loans({
     </>
   );
 }
+
+function BorrowRequestsPanel({ onFulfilled }: { onFulfilled: () => void }) {
+  const { user } = useAuth();
+  const reader = user!.role === 'READER';
+  const librarian = user!.role === 'LIBRARIAN';
+  const q = useQuery<BorrowRequest[]>('/borrow-requests');
+  const active = q.data?.filter((request) =>
+    reader ? true : request.status === 'PENDING' || request.status === 'APPROVED',
+  ) ?? [];
+  return (
+    <section className="panel mb-4">
+      <div className="d-flex align-items-center justify-content-between gap-3 mb-3">
+        <div>
+          <h2 className="h5 mb-1">{reader ? 'Yêu cầu mượn của tôi' : 'Yêu cầu mượn online'}</h2>
+          <p className="text-secondary small mb-0">
+            {librarian
+              ? 'Duyệt yêu cầu trước, xác nhận giao sách tại quầy khi bạn đọc đến nhận.'
+              : reader
+                ? 'Lưu ý: Yêu cầu được giữ sách chờ duyệt; phiếu mượn chỉ được lập khi nhận sách tại quầy.'
+                : 'Các yêu cầu đang chờ xử lý; nghiệp vụ duyệt và giao sách do thủ thư thực hiện.'}
+          </p>
+        </div>
+      </div>
+      <QueryState {...q}>
+        {active.length ? (
+          active.map((request) => (
+            <div className="loan-detail" key={request.id}>
+              <div>
+                <Link className="fw-semibold" to={'/books/' + request.bookId}>{request.title}</Link>
+                <small className="d-block text-secondary">
+                  {librarian ? `${request.readerName} · ` : ''}Mã cuốn {request.barcode}
+                  {request.location ? ` · ${request.location}` : ''} · Gửi {date(request.createdAt)}
+                  {request.expiresAt ? ` · Nhận trước ${date(request.expiresAt)}` : ''}
+                </small>
+              </div>
+              <div>
+                <small className="text-secondary">Trạng thái</small>
+                <div><Badge value={request.status} /></div>
+              </div>
+              <div className="d-flex flex-wrap gap-2">
+                {librarian && request.status === 'PENDING' && (
+                  <>
+                    <Action
+                      className="btn btn-sm btn-primary"
+                      onClick={async () => {
+                        await api(`/borrow-requests/${request.id}/approve`, 'POST');
+                        q.reload();
+                      }}
+                    >Duyệt</Action>
+                    <Action
+                      className="btn btn-sm btn-outline-danger"
+                      onClick={async () => {
+                        await api(`/borrow-requests/${request.id}/reject`, 'POST');
+                        q.reload();
+                      }}
+                    >Từ chối</Action>
+                  </>
+                )}
+                {librarian && request.status === 'APPROVED' && (
+                  <Action
+                    className="btn btn-sm btn-primary"
+                    onClick={async () => {
+                      if (!window.confirm(`Xác nhận đã giao cuốn ${request.barcode} cho bạn đọc?`)) return;
+                      await api(`/borrow-requests/${request.id}/fulfill`, 'POST');
+                      q.reload();
+                      onFulfilled();
+                    }}
+                  >Xác nhận giao sách</Action>
+                )}
+                  {reader && ['PENDING', 'APPROVED'].includes(request.status) && (
+                  <Action
+                    className="btn btn-sm btn-outline-danger"
+                    onClick={async () => {
+                      await api(`/borrow-requests/${request.id}/cancel`, 'POST');
+                      q.reload();
+                    }}
+                  >Hủy yêu cầu</Action>
+                )}
+              </div>
+            </div>
+          ))
+        ) : (
+          <Empty>{reader ? 'Bạn chưa có yêu cầu mượn online.' : 'Không có yêu cầu đang chờ xử lý.'}</Empty>
+        )}
+      </QueryState>
+    </section>
+  );
+}
+
 function CreateLoan({ onDone }: { onDone: () => void }) {
   const [search, setSearch] = useState('');
   const q = useQuery<Page<Account>>('/users/readers?size=100&q=' + encodeURIComponent(search));

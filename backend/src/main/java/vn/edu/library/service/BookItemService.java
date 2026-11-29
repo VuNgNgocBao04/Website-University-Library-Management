@@ -57,10 +57,11 @@ public class BookItemService {
     var i = lock(id);
     if (
       i.getStatus() == ItemStatus.ON_LOAN ||
+      i.getStatus() == ItemStatus.RESERVED ||
       i.getStatus() == ItemStatus.LOST ||
       i.getStatus() == ItemStatus.WITHDRAWN
     ) throw BusinessException.bad(
-      "Không thể sửa tình trạng cuốn đang mượn, đã mất hoặc đã thanh lý."
+      "Không thể sửa tình trạng cuốn đang mượn, được giữ theo yêu cầu, đã mất hoặc đã thanh lý."
     );
     if (a.condition() == ItemCondition.LOST) throw BusinessException.bad(
       "Mất sách phải được ghi nhận qua xử lý vi phạm."
@@ -74,8 +75,8 @@ public class BookItemService {
   public void withdrawBookItem(Long id) {
     var i = lock(id);
     if (
-      i.getStatus() == ItemStatus.ON_LOAN || i.getStatus() == ItemStatus.LOST
-    ) throw BusinessException.bad("Không thể thanh lý cuốn đang mượn hoặc mất.");
+      i.getStatus() == ItemStatus.ON_LOAN || i.getStatus() == ItemStatus.RESERVED || i.getStatus() == ItemStatus.LOST
+    ) throw BusinessException.bad("Không thể thanh lý cuốn đang mượn, được giữ theo yêu cầu hoặc đã mất.");
     i.setStatus(ItemStatus.WITHDRAWN);
   }
 

@@ -1,0 +1,12 @@
+{
+  "date": "2026-10-19",
+  "sample_copies_created": 146,
+  "titles_with_copies": 146,
+  "preserved_existing_items": 49,
+  "existing_books_accounts_transactions_unchanged": true,
+  "backup_directory": "hue-item-seed-20261019T095948Z",
+  "sample_location": "Khu thu nghiem local - Hue",
+  "not_physical_inventory": true,
+  "api_verified_sample_barcodes": 146,
+  "api_verified_available_hue_titles": 146
+}

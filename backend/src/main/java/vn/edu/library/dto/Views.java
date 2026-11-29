@@ -146,6 +146,20 @@ public final class Views {
     List<Detail> details
   ) {}
 
+  public record BorrowRequestView(
+    Long id,
+    Long readerId,
+    String readerName,
+    Long bookId,
+    String title,
+    String barcode,
+    String location,
+    BorrowRequestStatus status,
+    Instant createdAt,
+    Instant expiresAt,
+    String resolvedBy
+  ) {}
+
   public record Violation(
     Long id,
     Long borrowDetailId,
