@@ -96,11 +96,12 @@ public class CirculationController {
   @GetMapping("/loans")
   public Views.PageResult<Views.Receipt> loans(
     @RequestParam(required = false) Long readerId,
+    @RequestParam(required = false) String readerCode,
     @RequestParam(required = false) ReceiptStatus status,
     @RequestParam(defaultValue = "0") int page,
     @RequestParam(defaultValue = "20") int size
   ) {
-    return borrows.searchBorrowReceipts(readerId, status, page, size);
+    return borrows.searchBorrowReceipts(readerId, readerCode, status, page, size);
   }
 
   @GetMapping("/loans/{id}")

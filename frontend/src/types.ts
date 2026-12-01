@@ -70,6 +70,8 @@ export interface Receipt {
   id: number;
   readerId: number;
   readerName: string;
+  readerCode?: string;
+  readerType?: string;
   librarianName: string;
   borrowDate: string;
   status: string;

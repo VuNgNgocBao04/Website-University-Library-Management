@@ -85,6 +85,16 @@ export function Profile() {
               <div>
                 <h2 className="h5">{user!.fullName}</h2>
                 <Badge value={user!.role} />
+                {(user!.readerCode || user!.employeeId) && (
+                  <div className="small text-secondary mt-2">
+                    {user!.readerCode
+                      ? user!.readerType === 'LECTURER'
+                        ? 'Mã giảng viên'
+                        : 'Mã sinh viên'
+                      : 'Mã nhân viên'}{' '}
+                    <strong className="text-body">{user!.readerCode || user!.employeeId}</strong>
+                  </div>
+                )}
               </div>
             </div>
             {message && <div className="alert alert-success">{message}</div>}

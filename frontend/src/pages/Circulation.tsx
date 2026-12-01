@@ -30,7 +30,7 @@ export function Loans({
   const { readerId: routeReaderId } = useParams();
   const librarian = user!.role === 'LIBRARIAN';
   const [page, setPage] = useState(0);
-  const [readerId, setReaderId] = useState('');
+  const [readerCode, setReaderCode] = useState('');
   const [status, setStatus] = useState('');
   const [create, setCreate] = useState(false);
   const [returnDetail, setReturn] = useState<Detail | null>(null);
@@ -39,7 +39,7 @@ export function Loans({
     ? '/loans/mine/current'
     : overdue
       ? '/loans/overdue'
-      : `/loans?page=${page}&size=100&${detail ? 'readerId=' + routeReaderId : readerId ? 'readerId=' + readerId + '&' : ''}${!detail && status ? 'status=' + status : ''}`;
+      : `/loans?page=${page}&size=100&${detail ? 'readerId=' + routeReaderId : readerCode ? 'readerCode=' + encodeURIComponent(readerCode) + '&' : ''}${!detail && status ? 'status=' + status : ''}`;
   const q = useQuery<Page<Receipt> | Receipt[] | Detail[]>(endpoint);
   const receipts = current
     ? []
@@ -140,15 +140,16 @@ export function Loans({
             {user!.role !== 'READER' && (
               <div className="col-md-6">
                 <label className="form-label" htmlFor="reader-filter">
-                  Lọc theo ID bạn đọc
+                  Lọc theo mã ID người dùng
                 </label>
                 <input
                   id="reader-filter"
-                  type="number"
+                  type="search"
                   className="form-control"
-                  value={readerId}
+                  placeholder="Nhập mã ID người dùng"
+                  value={readerCode}
                   onChange={(e) => {
-                    setReaderId(e.target.value);
+                    setReaderCode(e.target.value);
                     setPage(0);
                   }}
                 />
@@ -194,7 +195,10 @@ export function Loans({
               <div className="d-flex align-items-center justify-content-between flex-wrap gap-3">
                 <div>
                   <h2 className="h5 mb-1">{user!.role === 'READER' ? 'Danh sách phiếu mượn' : readerReceipts[0].readerName}</h2>
-                  <small className="text-secondary">
+                    <small className="text-secondary">
+                    {user!.role !== 'READER' && readerReceipts[0].readerCode && (
+                      <>{readerReceipts[0].readerType === 'LECTURER' ? 'Mã giảng viên' : 'Mã sinh viên'}: {readerReceipts[0].readerCode} · </>
+                    )}
                     {readerReceipts.length} phiếu · {readerReceipts.reduce((count, receipt) => count + receipt.details.length, 0)} cuốn
                   </small>
                 </div>
@@ -206,7 +210,9 @@ export function Loans({
               </div>
               {detail && (
                 <div id={`reader-receipts-${readerId}`} className="border-top mt-3 pt-2">
-                  {readerReceipts.map((r) => (
+                  {[...readerReceipts]
+                    .sort((a, b) => Number(a.status === 'RETURNED') - Number(b.status === 'RETURNED'))
+                    .map((r) => (
                     <div className="border-bottom pb-3 mb-3" key={r.id}>
                       <div className="d-flex align-items-center justify-content-between flex-wrap gap-3">
                         <div>

@@ -15,10 +15,11 @@ import {
   useQuery,
   options,
   type Field,
+  money,
   type Values,
   date,
 } from '../ui';
-import type { Book, Category, Item, Page } from '../types';
+import type { Book, Category, Item, Page, Rule } from '../types';
 const bookFields = (categories: Category[]): Field[] => [
   { name: 'title', label: 'Tên sách' },
   { name: 'author', label: 'Tác giả' },
@@ -476,10 +477,12 @@ export function BookDetail() {
   const book = useQuery<Book>('/books/' + id);
   const items = useQuery<Item[]>('/books/' + id + '/items');
   const cats = useQuery<Category[]>('/categories');
+  const borrowingRules = useQuery<Rule[]>('/rules');
   const [modal, setModal] = useState<'edit' | 'add' | 'logs' | null>(null);
   const [item, setItem] = useState<Item | null>(null);
   const [file, setFile] = useState<File>();
   const [borrowRequestSent, setBorrowRequestSent] = useState(false);
+  const [showBorrowRules, setShowBorrowRules] = useState(false);
   const locationOnly = item != null && ['ON_LOAN', 'LOST', 'WITHDRAWN'].includes(item.status);
   const reload = () => {
     book.reload();
@@ -587,24 +590,42 @@ export function BookDetail() {
                         </div>
                       ) : b.availableItems > 0 ? (
                         <>
-                          <Action
-                            className="btn btn-primary"
-                            onClick={async () => {
-                              await api('/borrow-requests', 'POST', { bookId: b.id });
-                              setBorrowRequestSent(true);
-                              book.reload();
-                            }}
-                          >
-                            Đăng ký mượn online
-                          </Action>
+                          <div className="d-flex flex-wrap gap-2">
+                            <Action
+                              className="btn btn-primary"
+                              onClick={async () => {
+                                await api('/borrow-requests', 'POST', { bookId: b.id });
+                                setBorrowRequestSent(true);
+                                book.reload();
+                              }}
+                            >
+                              Đăng ký mượn online
+                            </Action>
+                            <button
+                              type="button"
+                              className="btn btn-outline-primary"
+                              onClick={() => setShowBorrowRules(true)}
+                            >
+                              Quy định khi mượn sách
+                            </button>
+                          </div>
                           <p className="text-secondary small mt-2 mb-0">
                             Lưu ý: Bạn cần đến nhận sách tại quầy trong vòng 1 ngày kể từ khi nhận
                             được thông báo yêu cầu được duyệt.
                           </p>
                         </>
                       ) : (
-                        <div className="alert alert-secondary mb-0">
-                          Hiện không còn cuốn sẵn có để đăng ký mượn online.
+                        <div className="d-flex flex-wrap align-items-start gap-2">
+                          <div className="alert alert-secondary mb-0">
+                            Hiện không còn cuốn sẵn có để đăng ký mượn online.
+                          </div>
+                          <button
+                            type="button"
+                            className="btn btn-outline-primary"
+                            onClick={() => setShowBorrowRules(true)}
+                          >
+                            Quy định khi mượn sách
+                          </button>
                         </div>
                       )}
                     </div>
@@ -753,6 +774,31 @@ export function BookDetail() {
       {modal === 'logs' && (
         <Modal title="Nhật ký thay đổi" onClose={() => setModal(null)}>
           <BookLogs id={id!} />
+        </Modal>
+      )}
+      {showBorrowRules && (
+        <Modal title="Quy định khi mượn sách" onClose={() => setShowBorrowRules(false)}>
+          <QueryState {...borrowingRules}>
+            <div className="d-grid gap-3">
+              {(borrowingRules.data || [])
+                .filter((rule) => !user?.readerType || rule.readerType === user.readerType)
+                .map((rule) => (
+                  <section className="panel mb-0" key={rule.id}>
+                    <h3 className="h6">Quy định dành cho {rule.readerType === 'LECTURER' ? 'giảng viên' : 'sinh viên'}</h3>
+                    <ul className="mb-0">
+                      <li>Được mượn tối đa {rule.maxBooksAllowed} cuốn cùng lúc.</li>
+                      <li>Thời hạn mượn mỗi cuốn là {rule.maxDaysAllowed} ngày.</li>
+                      <li>Phí quá hạn: {money(rule.dailyFineAmount)}/ngày cho mỗi cuốn.</li>
+                    </ul>
+                  </section>
+                ))}
+              <ul className="mb-0">
+                <li>Yêu cầu online cần được thủ thư duyệt trước khi đến nhận sách.</li>
+                <li>Sau khi nhận thông báo duyệt, bạn cần đến quầy nhận sách trong vòng 1 ngày.</li>
+                <li>Phiếu mượn được lập khi thủ thư xác nhận đã giao sách tại quầy.</li>
+              </ul>
+            </div>
+          </QueryState>
         </Modal>
       )}
     </>

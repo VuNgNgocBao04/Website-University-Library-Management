@@ -139,6 +139,8 @@ public final class Views {
     Long id,
     Long readerId,
     String readerName,
+    String readerCode,
+    ReaderType readerType,
     String librarianName,
     Instant borrowDate,
     ReceiptStatus status,

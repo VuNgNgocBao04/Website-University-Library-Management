@@ -116,6 +116,7 @@ public class BorrowService {
 
   public Views.PageResult<Views.Receipt> searchBorrowReceipts(
     Long readerId,
+    String readerCode,
     ReceiptStatus status,
     int page,
     int size
@@ -127,6 +128,10 @@ public class BorrowService {
           (r, q, c) -> {
             var p = c.conjunction();
             if (owner != null) p = c.and(p, c.equal(r.get("reader").get("id"), owner));
+            if (readerCode != null && !readerCode.isBlank()) {
+              var reader = c.treat(r.get("reader"), Reader.class);
+              p = c.and(p, c.like(c.lower(reader.get("readerCode")), "%" + readerCode.trim().toLowerCase() + "%"));
+            }
             if (status != null) p = c.and(p, c.equal(r.get("status"), status));
             return p;
           },
@@ -137,7 +142,7 @@ public class BorrowService {
   }
 
   public Views.PageResult<Views.Receipt> getMyBorrowHistory(int page, int size) {
-    return searchBorrowReceipts(current.id(), null, page, size);
+    return searchBorrowReceipts(current.id(), null, null, page, size);
   }
 
   public List<Views.Detail> getMyCurrentLoans() {
@@ -282,10 +287,13 @@ public class BorrowService {
   }
 
   public Views.Receipt view(BorrowReceipt r) {
+    User reader = (User) Hibernate.unproxy(r.getReader());
     return new Views.Receipt(
       r.getId(),
-      r.getReader().getId(),
-      r.getReader().getFullName(),
+      reader.getId(),
+      reader.getFullName(),
+      reader instanceof Reader profile ? profile.getReaderCode() : null,
+      reader instanceof Reader profile ? profile.getReaderType() : null,
       r.getCreatedByLibrarian().getFullName(),
       r.getBorrowDate(),
       r.getStatus(),

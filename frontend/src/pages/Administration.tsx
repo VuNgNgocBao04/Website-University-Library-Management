@@ -29,7 +29,7 @@ const roleFields: Field[] = [
     required: false,
     hint: 'Bắt buộc với quản trị viên và thủ thư.',
   },
-  { name: 'readerCode', label: 'Mã bạn đọc', required: false, hint: 'Bắt buộc với bạn đọc.' },
+  { name: 'readerCode', label: 'Mã sinh viên / mã giảng viên', required: false, hint: 'Nhập mã sinh viên hoặc mã giảng viên theo loại bạn đọc; mã phải riêng biệt.' },
   {
     name: 'readerType',
     label: 'Loại bạn đọc',
@@ -118,7 +118,7 @@ export function Accounts() {
                       </small>
                     </td>
                     <td>
-                      {u.readerCode || u.employeeId}
+                      {u.readerCode ? `${u.readerType === 'LECTURER' ? 'Mã giảng viên' : 'Mã sinh viên'}: ${u.readerCode}` : `Mã nhân viên: ${u.employeeId}`}
                       <small className="d-block text-secondary">{u.email}</small>
                       {u.readerType && <Badge value={u.readerType} />}
                     </td>
