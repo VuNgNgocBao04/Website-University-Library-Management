@@ -16,7 +16,7 @@ import {
   money,
   options,
 } from '../ui';
-import type { Account, BorrowRequest, Detail, Page, Payment, Receipt, Violation } from '../types';
+import type { Account, BorrowRequest, Detail, Page, Payment, Receipt, ReaderViolationSummary, Violation } from '../types';
 export function Loans({
   current = false,
   overdue = false,
@@ -482,12 +482,82 @@ function CreateLoan({ onDone }: { onDone: () => void }) {
   );
 }
 export function Violations() {
+  const { readerId } = useParams();
+  return readerId ? <ViolationDetails readerId={readerId} /> : <ViolationOverview />;
+}
+
+function ViolationOverview() {
+  const { user } = useAuth();
+  const isReader = user!.role === 'READER';
+  const [readerCode, setReaderCode] = useState('');
+  const summaries = useQuery<ReaderViolationSummary[]>(
+    '/violations/readers' + (readerCode ? '?readerCode=' + encodeURIComponent(readerCode) : ''),
+  );
+  return (
+    <>
+      <PageTitle
+        title="Vi phạm & phí"
+        description="Theo dõi tổng phí và tình trạng vi phạm của từng bạn đọc."
+      />
+      {isReader ? (
+        <Debt readerId={user!.id} />
+      ) : (
+        <section className="panel mb-4">
+          <label className="form-label" htmlFor="debt-reader-code">
+            Lọc theo mã ID người dùng
+          </label>
+          <input
+            id="debt-reader-code"
+            type="search"
+            className="form-control"
+            placeholder="Nhập mã sinh viên hoặc mã giảng viên"
+            value={readerCode}
+            onChange={(event) => setReaderCode(event.target.value)}
+          />
+        </section>
+      )}
+      <QueryState {...summaries}>
+        {summaries.data?.length ? summaries.data.map((summary) => (
+          <section className="panel mb-3" key={summary.readerId}>
+            <div className="row align-items-center g-3">
+              <div className="col-lg-4">
+                <h2 className="h6 mb-1">{summary.readerName}</h2>
+                <small className="text-secondary">
+                  {summary.readerCode && `${summary.readerType === 'LECTURER' ? 'Mã giảng viên' : 'Mã sinh viên'}: ${summary.readerCode} · `}
+                  {summary.violationCount} vi phạm
+                </small>
+              </div>
+              <div className="col-6 col-lg-2">
+                <small className="text-secondary">Tổng phí</small>
+                <div>{money(summary.totalFineAmount)}</div>
+              </div>
+              <div className="col-6 col-lg-2">
+                <small className="text-secondary">Đã thu</small>
+                <div>{money(summary.totalPaidAmount)}</div>
+              </div>
+              <div className="col-6 col-lg-2">
+                <small className="text-secondary">Còn nợ</small>
+                <div className="fw-semibold">{money(summary.outstandingAmount)}</div>
+              </div>
+              <div className="col-6 col-lg-2 text-lg-end">
+                <Link className="btn btn-sm btn-outline-primary" to={`/violations/readers/${summary.readerId}`}>
+                  Chi tiết
+                </Link>
+              </div>
+            </div>
+          </section>
+        )) : <Empty>Chưa có vi phạm.</Empty>}
+      </QueryState>
+    </>
+  );
+}
+
+function ViolationDetails({ readerId }: { readerId: string }) {
   const { user } = useAuth();
   const librarian = user!.role === 'LIBRARIAN';
   const [page, setPage] = useState(0);
-  const [reader, setReader] = useState('');
   const q = useQuery<Page<Violation>>(
-    `/violations?page=${page}&size=20${reader ? '&readerId=' + reader : ''}`,
+    `/violations?page=${page}&size=20&readerId=${readerId}`,
   );
   const [pay, setPay] = useState<Violation | null>(null);
   const [key, setKey] = useState('');
@@ -496,34 +566,13 @@ export function Violations() {
   return (
     <>
       <PageTitle
-        title="Vi phạm & phí"
+        title="Chi tiết vi phạm & phí"
         description="Trạng thái xử lý vi phạm độc lập với số tiền đã thanh toán."
+        action={<Link className="btn btn-outline-primary" to="/violations">← Quay lại danh sách</Link>}
       />
       {user!.role === 'READER' ? (
         <Debt readerId={user!.id} />
-      ) : (
-        <section className="panel mb-4">
-          <label className="form-label" htmlFor="debt-reader">
-            Lọc theo ID bạn đọc
-          </label>
-          <input
-            id="debt-reader"
-            type="number"
-            className="form-control"
-            value={reader}
-            onChange={(e) => {
-              setReader(e.target.value);
-              setPage(0);
-            }}
-          />
-          {reader && (
-            <Debt
-              key={q.data?.content.map((v) => v.paidAmount).join(',')}
-              readerId={Number(reader)}
-            />
-          )}
-        </section>
-      )}
+      ) : null}
       <section className="panel">
         <QueryState {...q}>
           <div className="table-responsive">

@@ -76,6 +76,7 @@ export default function App() {
           />
           <Route path="loans/readers/:readerId" element={<Loans detail />} />
           <Route path="loans" element={<Loans />} />
+          <Route path="violations/readers/:readerId" element={<Violations />} />
           <Route
             path="overdue"
             element={

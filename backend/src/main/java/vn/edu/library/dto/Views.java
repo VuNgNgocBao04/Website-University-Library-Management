@@ -167,6 +167,8 @@ public final class Views {
     Long borrowDetailId,
     Long readerId,
     String readerName,
+    String readerCode,
+    ReaderType readerType,
     String title,
     ViolationType type,
     BigDecimal fineAmount,
@@ -177,6 +179,17 @@ public final class Views {
     Instant createdAt,
     Instant resolvedAt,
     Instant loanClosedAt
+  ) {}
+
+  public record ReaderViolationSummary(
+    Long readerId,
+    String readerName,
+    String readerCode,
+    ReaderType readerType,
+    long violationCount,
+    BigDecimal totalFineAmount,
+    BigDecimal totalPaidAmount,
+    BigDecimal outstandingAmount
   ) {}
 
   public record PaymentView(

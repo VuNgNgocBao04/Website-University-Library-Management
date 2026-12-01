@@ -106,6 +106,16 @@ export interface Violation {
   notes: string;
   createdAt: string;
 }
+export interface ReaderViolationSummary {
+  readerId: number;
+  readerName: string;
+  readerCode?: string;
+  readerType?: string;
+  violationCount: number;
+  totalFineAmount: number;
+  totalPaidAmount: number;
+  outstandingAmount: number;
+}
 export interface Payment {
   id: number;
   amount: number;

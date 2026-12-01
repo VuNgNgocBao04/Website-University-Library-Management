@@ -145,6 +145,13 @@ public class CirculationController {
     return violations.searchViolations(readerId, page, size);
   }
 
+  @GetMapping("/violations/readers")
+  public List<Views.ReaderViolationSummary> violationReaders(
+    @RequestParam(required = false) String readerCode
+  ) {
+    return violations.readerSummaries(readerCode);
+  }
+
   @GetMapping("/violations/debt/{readerId}")
   public Map<String, BigDecimal> debt(@PathVariable Long readerId) {
     return Map.of("outstandingAmount", violations.calculateOutstandingAmount(readerId));

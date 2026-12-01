@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
+import org.hibernate.Hibernate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.library.domain.*;
@@ -73,6 +74,48 @@ public class ViolationService {
     return searchViolations(current.id(), page, size);
   }
 
+  public List<Views.ReaderViolationSummary> readerSummaries(String readerCode) {
+    User actor = current.get();
+    Long owner = actor.getRole() == Role.READER ? actor.getId() : null;
+    var grouped = violations
+      .findAll((r, q, c) -> {
+        var predicate = c.conjunction();
+        var reader = r.get("borrowDetail").get("borrowReceipt").get("reader");
+        if (owner != null) predicate = c.and(predicate, c.equal(reader.get("id"), owner));
+        if (readerCode != null && !readerCode.isBlank()) {
+          predicate = c.and(
+            predicate,
+            c.like(
+              c.lower(c.treat(reader, Reader.class).get("readerCode")),
+              "%" + readerCode.trim().toLowerCase() + "%"
+            )
+          );
+        }
+        return predicate;
+      })
+      .stream()
+      .map(this::view)
+      .collect(java.util.stream.Collectors.groupingBy(
+        Views.Violation::readerId,
+        LinkedHashMap::new,
+        java.util.stream.Collectors.toList()
+      ));
+
+    return grouped.values().stream().map(rows -> {
+      Views.Violation first = rows.get(0);
+      return new Views.ReaderViolationSummary(
+        first.readerId(),
+        first.readerName(),
+        first.readerCode(),
+        first.readerType(),
+        rows.size(),
+        rows.stream().map(Views.Violation::fineAmount).reduce(BigDecimal.ZERO, BigDecimal::add),
+        rows.stream().map(Views.Violation::paidAmount).reduce(BigDecimal.ZERO, BigDecimal::add),
+        rows.stream().map(Views.Violation::outstandingAmount).reduce(BigDecimal.ZERO, BigDecimal::add)
+      );
+    }).toList();
+  }
+
   public BigDecimal calculateOutstandingAmount(Long readerId) {
     current.ownerOrStaff(readerId);
     return violations
@@ -135,12 +178,16 @@ public class ViolationService {
 
   public Views.Violation view(ViolationRecord v) {
     var d = v.getBorrowDetail();
+    User reader = (User) Hibernate.unproxy(d.getBorrowReceipt().getReader());
+    Reader profile = reader instanceof Reader r ? r : null;
     var paid = payments.totalPaid(v.getId());
     return new Views.Violation(
       v.getId(),
       d.getId(),
-      d.getBorrowReceipt().getReader().getId(),
-      d.getBorrowReceipt().getReader().getFullName(),
+      reader.getId(),
+      reader.getFullName(),
+      profile == null ? null : profile.getReaderCode(),
+      profile == null ? null : profile.getReaderType(),
       d.getBookItem().getBook().getTitle(),
       v.getViolationType(),
       v.getFineAmount(),
